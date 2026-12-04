@@ -65,3 +65,10 @@ static/css/       оформление интерфейса
 
 Технические ориентиры: [Django 6.0](https://docs.djangoproject.com/en/6.0/), [Gemini structured outputs](https://ai.google.dev/gemini-api/docs/structured-output), [обработка PDF](https://ai.google.dev/gemini-api/docs/document-processing).
 
+
+## Правила работы с ветками
+
+- Основная ветка `main` всегда рабочая: тесты проходят.
+- Каждая задача делается в своей ветке `feature/...` от свежей `main`.
+- В `main` изменения попадают только через pull request и после `python manage.py test`.
+- Конфликты разрешает тот, кто сливает свою ветку вторым.
