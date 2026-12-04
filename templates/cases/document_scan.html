@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Результат сканирования{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'document_detail' document.pk %}">← {{ document.title }}</a>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Результат сканирования</p>
+    <h1>{{ document.title }}</h1>
+    <p class="lead">Так сайт прочитал файл сам, без ИИ. Это только чтение текста, не анализ.</p>
+    <ul class="facts"><li>Формат: <strong>{{ scan.kind }}</strong></li>{% for name, value in scan.stats %}<li>{{ name }}: <strong>{{ value }}</strong></li>{% endfor %}</ul>
+  </div>
+  <div class="actions"><a href="{% url 'document_detail' document.pk %}" role="button" class="secondary">К документу</a><a href="{% url 'document_download' document.pk %}" role="button" class="secondary">Скачать оригинал</a></div>
+</header>
+
+{% for note in scan.notes %}<div class="notice {% if scan.ok %}warn{% else %}error{% endif %}">{{ note }}</div>{% endfor %}
+
+{% for title, text in scan.parts %}
+<section class="panel scan-part" aria-label="{{ title }}">
+  <div class="section-head"><h2>{{ title }}</h2></div>
+  {% if text %}<pre class="scan-text">{{ text }}</pre>{% else %}<p class="block-empty">На этой странице нет текста.</p>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Настройки{% endblock %}
+{% block content %}
+<div class="browser-settings">
+  <a class="back-link" href="{% url 'case_list' %}">← Мои дела</a>
+  <header class="settings-heading"><h1>Настройки</h1><p>Ваш вход в аккаунт и отображение дел в этом браузере.</p></header>
+  <div class="settings-grid">
+  <section class="panel settings-card">
+    <div class="settings-card-heading"><h2>Текущая сессия</h2><span class="session-active">Вход выполнен</span></div>
+    <dl class="session-facts">
+      <div><dt>Аккаунт</dt><dd>{{ user.username }}</dd></div>
+      <div><dt>ID сессии</dt><dd><code>{{ session_id_preview }}</code><small>Показан частично</small></dd></div>
+    </dl>
+    <div class="last-case-setting"><h3>Продолжить работу</h3>
+      {% if last_case %}<a href="{% url 'case_detail' last_case.pk %}">{{ last_case.title }} →</a><p>Последнее открытое дело сохранено в сессии.</p>
+      {% else %}<p>Откройте любое дело — мы запомним его здесь.</p><a href="{% url 'case_list' %}">Перейти к делам →</a>{% endif %}
+    </div>
+  </section>
+  <section class="panel settings-card">
+    <div class="settings-card-heading"><h2>Cookies браузера</h2><span class="session-active">{% if saved_view_cookie %}Сохранена{% else %}Не сохранена{% endif %}</span></div>
+    <dl class="session-facts">
+      <div><dt>Название cookie</dt><dd><code>qujat_case_view</code></dd></div>
+      <div><dt>Сохранённое значение</dt><dd>{% if saved_view_cookie %}<code>{{ saved_view_cookie }}</code>{% else %}Пока нет{% endif %}</dd></div>
+      <div><dt>Где хранится</dt><dd>В вашем браузере</dd></div>
+      <div><dt>Срок при сохранении</dt><dd>30 дней</dd></div>
+    </dl>
+    <h3 style="margin-top: 22px">Отображение дел</h3>
+    <p class="settings-description">Выберите вид и сохраните. Выше появится значение, прочитанное из cookie.</p>
+    <form method="post" action="{% url 'save_browser_preferences' %}">
+      {% csrf_token %}
+      <fieldset class="view-options"><legend>Вид списка</legend>
+        <label class="view-option"><input type="radio" name="case_view" value="cards" {% if case_view == 'cards' %}checked{% endif %}><span><strong>Карточки</strong><small>Описание и документы каждого дела</small></span></label>
+        <label class="view-option"><input type="radio" name="case_view" value="compact" {% if case_view == 'compact' %}checked{% endif %}><span><strong>Компактный список</strong><small>Дела расположены друг под другом</small></span></label>
+      </fieldset>
+      <button type="submit" name="action" value="save">Сохранить изменения</button>
+    </form>
+  </section>
+  </div>
+  <details class="session-explanation"><summary>Как работают сессия и cookies</summary>
+    <p><strong>Сессия</strong> хранится на сервере в таблице <code>django_session</code>. Здесь она запоминает вход и последнее открытое дело.</p>
+    <p><strong>Cookie sessionid</strong> связывает браузер с сессией. Cookie <code>qujat_case_view</code> хранит выбранный вид списка.</p>
+    <p>Посмотреть cookies: F12 → Application → Cookies → адрес сайта.</p>
+  </details>
+  <div class="settings-reset">
+    <div><h2>Сброс настроек</h2><p>Вернуть карточки и забыть последнее дело. Вы останетесь в аккаунте.</p></div>
+    <form method="post" action="{% url 'save_browser_preferences' %}">
+      {% csrf_token %}
+      <button class="secondary" type="submit" name="action" value="reset">Сбросить</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

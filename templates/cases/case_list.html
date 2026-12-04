@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Дела{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Дела</h1>
+    {% if total_cases %}<ul class="facts"><li>Дел: <strong>{{ total_cases }}</strong></li><li>Документов: <strong>{{ stats.documents }}</strong></li><li>Подтверждено: <strong>{{ stats.confirmed }}</strong></li></ul>
+    {% else %}<p class="muted">Клиенты, дела и документы с ответами ИИ собраны здесь.</p>{% endif %}
+    {% if last_case %}<a class="resume-link" href="{% url 'case_detail' last_case.pk %}">Продолжить: <strong>{{ last_case.title }}</strong> <span aria-hidden="true">→</span></a>{% endif %}
+  </div>
+  <div class="actions"><a href="{% url 'client_create' %}" role="button" class="secondary">Добавить клиента</a><a href="{% url 'case_create' %}" role="button">Создать дело</a></div>
+</header>
+{% if not gemini_ready %}<div class="notice warn">Gemini ещё не подключён. Добавьте ключ в <code>Qujat/.env</code> и перезапустите сервер.</div>{% endif %}
+
+<div class="dashboard">
+  {% if upcoming %}<section class="block deadlines" aria-labelledby="deadlines-title">
+    <div class="block-head"><h2 id="deadlines-title">Сроки</h2><div class="pills">{% if stats.overdue %}<span class="pill pill-danger" title="Сроки, которые уже прошли">Просрочено: {{ stats.overdue }}</span>{% endif %}{% if stats.soon %}<span class="pill pill-warn" title="Сроки в ближайшие 14 дней">Скоро: {{ stats.soon }}</span>{% endif %}</div></div>
+    <ul class="d-list">{% for d in upcoming %}<li><a class="d-item level-{{ d.level }}" href="{% url 'case_detail' d.case_id %}">
+      <time class="d-date" datetime="{{ d.due_date|date:'Y-m-d' }}"><b>{{ d.due_date|date:"d" }}</b><span>{{ d.due_date|date:"M" }}</span></time>
+      <span class="d-text"><strong>{{ d.title }}</strong><small>{{ d.case.title }}</small><span class="urgency level-{{ d.level }}">{{ d.label }}</span></span></a></li>{% endfor %}</ul>
+  </section>{% endif %}
+
+  <div class="dash-main">
+    {% if total_cases %}
+    <form method="get" class="list-toolbar wide" aria-label="Поиск, фильтр и сортировка дел">
+      <div class="toolbar-field toolbar-search"><label for="case-q">Поиск</label>
+        <div class="search-box{% if search %} is-active{% endif %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="case-q" name="q" value="{{ search }}" placeholder="Поиск по делам" autocomplete="off"><button type="submit">Найти</button></div></div>
+      <div class="toolbar-field"><label for="case-client">Клиент</label><select id="case-client" name="client" data-autosubmit{% if selected_client %} class="is-active"{% endif %}><option value="">Все клиенты</option>{% for client in clients %}<option value="{{ client.pk }}" {% if client.pk == selected_client %}selected{% endif %}>{{ client.name }}</option>{% endfor %}</select></div>
+      <div class="toolbar-field"><label for="case-sort">Сортировка</label><select id="case-sort" name="sort" data-autosubmit{% if sort != 'new' %} class="is-active"{% endif %}>{% for value, label in sort_choices %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    </form>
+    <div class="results-bar"><span>Найдено дел: <strong>{{ found }}</strong> из {{ total_cases }}{% if page_obj.has_other_pages %}, показаны {{ page_obj.start_index }}–{{ page_obj.end_index }}{% endif %}</span>{% if is_filtered or sort != 'new' %}<a class="reset-link" href="{% url 'case_list' %}"><span aria-hidden="true">×</span> Сбросить</a>{% endif %}</div>
+    {% endif %}
+
+    {% if cases %}<div class="card-grid {% if case_view == 'compact' %}case-grid-compact{% endif %}">{% for case in cases %}<a class="case-card" href="{% url 'case_detail' case.pk %}">
+      <div class="case-head"><span class="case-client">{{ case.client.name }}</span><h2>{{ case.title }}</h2><p class="case-desc">{{ case.description|default:"Описание не добавлено"|truncatechars:110 }}</p></div>
+      <div class="case-progress">{% if case.document_count %}<div class="progress-text"><span>Подтверждено {{ case.confirmed_count }} из {{ case.document_count }}</span><span>{% widthratio case.confirmed_count case.document_count 100 %}%</span></div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ case.document_count }}" aria-valuenow="{{ case.confirmed_count }}"><span style="width: {% widthratio case.confirmed_count case.document_count 100 %}%"></span></div>
+        {% else %}<div class="progress-text"><span>Документов пока нет</span></div><div class="progress"><span style="width: 0"></span></div>{% endif %}</div>
+      <div class="case-tags">{% if case.next_deadline %}<span class="urgency level-{{ case.next_deadline.level }}" title="{{ case.next_deadline.title }}">{{ case.next_deadline.due_date|date:"d.m" }} · {{ case.next_deadline.label }}</span>{% endif %}<span class="tag">{{ case.document_count }} док.</span></div></a>{% endfor %}</div>
+
+    //Paginator
+    {% if page_obj.has_other_pages %}<nav class="pagination" aria-label="Страницы списка дел">
+      {% if page_obj.has_previous %}<a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">‹ Назад</a>{% else %}<span class="page-link disabled">‹ Назад</span>{% endif %}
+      {% for number in page_numbers %}{% if number == page_obj.number %}<span class="page-link current" aria-current="page">{{ number }}</span>{% elif number == ellipsis %}<span class="page-gap">…</span>{% else %}<a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ number }}">{{ number }}</a>{% endif %}{% endfor %}
+      {% if page_obj.has_next %}<a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}" rel="next">Далее ›</a>{% else %}<span class="page-link disabled">Далее ›</span>{% endif %}
+    <p class="page-status">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</p></nav>{% endif %}
+    {% elif total_cases %}<div class="panel soft"><p class="muted">Ничего не найдено. Измените условия поиска или нажмите «Сбросить».</p></div>
+    {% else %}<div class="home-guide"><div><strong>Клиент</strong><span>Человек или организация, для которых вы ведёте работу.</span></div><div><strong>Дело</strong><span>Отдельная задача клиента: например, проверка одного договора.</span></div><div><strong>Документ</strong><span>PDF, Word или фото договора, которое нужно проанализировать.</span></div></div>
+    <div class="empty-state"><div class="empty-icon">1</div>{% if clients %}<h2>Создайте первое дело</h2><p>Клиент уже добавлен. Теперь создайте для него дело.</p><a href="{% url 'case_create' %}" role="button">Создать дело</a>{% else %}<h2>Начните с клиента</h2><p>Сначала добавьте клиента, затем создайте для него дело и загрузите документ.</p><a href="{% url 'client_create' %}" role="button">Добавить клиента</a>{% endif %}</div>{% endif %}
+  </div>
+
+  <section class="block clients" id="clients" aria-labelledby="clients-title">
+    <div class="block-head"><h2 id="clients-title">Клиенты <span class="count">{{ clients|length }}</span></h2><a href="{% url 'client_create' %}">Добавить</a></div>
+    {% if clients %}<ul class="c-list">{% for client in clients %}<li class="c-item">
+      <span class="c-name">{{ client.name }}</span><span class="c-contact">{{ client.contact|default:"Контакты не указаны" }}</span>
+      <div class="c-meta"><span>Дел: {{ client.case_count }}</span><span><a href="{% url 'client_update' client.pk %}">Изменить</a><a class="danger-link" href="{% url 'client_delete' client.pk %}">Удалить</a></span></div></li>{% endfor %}</ul>
+    {% else %}<p class="block-empty">Клиентов пока нет. Добавьте первого, чтобы создать дело.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

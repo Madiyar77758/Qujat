@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<p><a class="back-link" href="{{ cancel_url }}">← Назад</a></p>
+<div class="narrow"><article class="panel delete-panel">
+  <p class="eyebrow">Подтверждение удаления</p>
+  <h1>{{ heading }}</h1>
+  <p><strong>{{ object_name }}</strong></p>
+  <div class="notice {% if can_delete %}error{% endif %}">{{ warning }}</div>
+  <div class="actions">
+    <a href="{{ cancel_url }}" role="button" class="secondary">Отмена</a>
+    {% if can_delete %}<form method="post" class="inline-form">{% csrf_token %}<button type="submit" class="danger">Удалить окончательно</button></form>{% endif %}
+  </div>
+</article></div>
+{% endblock %}

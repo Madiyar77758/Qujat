@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: qujat
+      POSTGRES_USER: qujat
+      POSTGRES_PASSWORD: qujat_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - qujat_db:/var/lib/postgresql/data
+volumes:
+  qujat_db:

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'case_detail' document.case.pk %}">← {{ document.case.title }}</a>
+<div class="page-heading"><div><p class="eyebrow">Документ дела</p><h1>{{ document.title }}</h1><span class="status status-{{ document.status }}">{{ document.get_status_display }}</span></div>
+  <div class="actions"><a href="{% url 'document_update' document.pk %}" role="button" class="secondary">Изменить название</a><a href="{% url 'document_delete' document.pk %}" role="button" class="danger-secondary">Удалить</a><a href="{% url 'document_download' document.pk %}" role="button" class="secondary">Скачать оригинал</a><a href="{% url 'document_scan' document.pk %}" role="button" class="secondary">Результат сканирования</a>
+  {% if document.status != 'confirmed' %}<form method="post" action="{% url 'document_analyze' document.pk %}" class="inline-form" data-busy-text="Анализируем…" data-busy-note="Документ отправлен на анализ в Gemini. Это может занять до минуты — не закрывайте страницу.">{% csrf_token %}<button type="submit" {% if not gemini_ready %}disabled{% endif %}>{% if extraction %}Повторить анализ{% else %}Анализировать документ{% endif %}</button></form>{% endif %}</div></div>
+{% if not gemini_ready and document.status != 'confirmed' %}<div class="notice">Чтобы включить анализ, добавьте ключ Gemini API в <code>Qujat/.env</code> и перезапустите сервер.</div>{% endif %}
+{% if document.error_message %}<div class="notice error">{{ document.error_message }}</div>{% endif %}
+{% if extraction %}<div class="document-step"><strong>{% if document.status == 'draft' %}Следующий шаг: проверьте данные и нажмите «Подтвердить».{% else %}Документ подтверждён и доступен для поиска и вопросов по делу.{% endif %}</strong></div>
+<div class="two-col document-cols"><section><div class="section-head"><h2>Данные, найденные ИИ</h2></div>
+  <p class="section-explainer">Сверьте эти поля с оригиналом документа.</p>
+  <article class="panel">{% if document.status == 'draft' %}<p class="review-note">Это черновик. Исправьте ошибки распознавания, затем подтвердите карточку.</p>
+    <form method="post" action="{% url 'document_confirm' document.pk %}" data-busy-text="Подтверждаем…">{% csrf_token %}
+      {% for field in form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<p class="field-hint">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="error-text">{{ error }}</p>{% endfor %}{% endfor %}
+      <button type="submit">Подтвердить данные</button>
+    </form>{% else %}<dl class="data-list"><dt>Тип документа</dt><dd>{{ extraction.document_type|default:"Не определён" }}</dd>
+      <dt>Стороны</dt><dd>{% for party in extraction.parties %}{{ party }}{% if not forloop.last %}, {% endif %}{% empty %}Не найдены{% endfor %}</dd>
+      <dt>Дата</dt><dd>{{ extraction.document_date|default:"Не найдена" }}</dd><dt>Сумма</dt><dd>{{ extraction.amount|default:"Не найдена" }}</dd>
+      <dt>Подтверждено</dt><dd>{{ extraction.confirmed_at|date:"d.m.Y H:i" }}</dd></dl>
+      <details><summary>Показать распознанный текст</summary><pre class="document-text">{{ extraction.full_text }}</pre></details>{% endif %}</article>
+  {% if proposed_deadlines and document.status == 'draft' %}<div class="section-head spaced"><h2>Сроки, найденные ИИ</h2></div><p class="section-explainer">После подтверждения эти сроки появятся на странице дела.</p><div class="panel">{% for item in proposed_deadlines %}<p><strong>{{ item.date }} · {{ item.title }}</strong><br><span class="quote">«{{ item.quote }}»</span></p>{% endfor %}</div>{% endif %}
+</section><section><div class="section-head"><h2>Проверка рисков</h2><span class="count" id="findings-count">10 пунктов</span></div>
+  <p class="section-explainer">Для каждого пункта показаны уровень риска, цитата из договора и предлагаемая правка.</p>
+  <div class="filter-bar" data-findings-filter hidden>
+    <label for="risk-filter">Показать пункты</label>
+    <select id="risk-filter">
+      <option value="all">Все пункты</option>
+      <option value="risk">Только с риском (высокий и средний)</option>
+      <option value="high">Высокий риск</option>
+      <option value="medium">Средний риск</option>
+      <option value="low">Низкий риск</option>
+      <option value="none">Не выявлен</option>
+      <option value="unknown">Не оценено</option>
+    </select></div>
+  <div class="stack" id="findings-list">{% for finding in findings %}<article class="finding" data-severity="{{ finding.severity }}"><div class="finding-head"><strong>{{ finding.item }}</strong><span class="risk risk-{{ finding.severity }}">{% if finding.severity == 'high' %}Высокий{% elif finding.severity == 'medium' %}Средний{% elif finding.severity == 'low' %}Низкий{% elif finding.severity == 'none' %}Не выявлен{% else %}Не оценено{% endif %}</span></div>
+    {% if finding.quote %}<p class="quote"><strong>Цитата:</strong> «{{ finding.quote }}»</p>{% endif %}{% if finding.suggestion %}<p class="small"><strong>Что можно изменить:</strong> {{ finding.suggestion }}</p>{% endif %}{% if not finding.quote and not finding.suggestion %}<p class="small muted">ИИ не нашёл достаточно текста для оценки этого пункта.</p>{% endif %}</article>{% endfor %}</div>
+  <div class="panel soft" id="findings-empty" hidden><p class="muted">Пунктов с таким уровнем риска нет.</p></div>
+</section></div>
+{% else %}<div class="empty-state"><div class="empty-icon">1</div><h2>Документ загружен</h2><p>Нажмите «Анализировать документ» сверху. ИИ распознает текст, выделит реквизиты, сроки и возможные риски.</p><p class="small muted">Для хорошего результата используйте договор или читаемый скан с текстом.</p></div>{% endif %}
+{% endblock %}

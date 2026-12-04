@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Как это работает{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Как это работает</h1>
+    <p class="lead">Құжат читает договор, находит сроки и риски, а вы проверяете результат. ИИ только предлагает: окончательное решение остаётся за вами.</p>
+  </div>
+  <div class="actions"><a href="{% url 'case_list' %}" role="button" class="secondary">К делам</a><a href="{% url 'case_create' %}" role="button">Создать дело</a></div>
+</header>
+
+<section class="panel how-panel" aria-labelledby="how-steps-title">
+  <h2 id="how-steps-title" class="how-title">Что происходит с вашим файлом</h2>
+  <ol class="how-steps">
+    <li class="how-step">
+      <span class="how-num" aria-hidden="true">1</span>
+      <div class="how-body"><h3>Вы загружаете документ</h3>
+        <p>Подойдёт PDF, Word (.docx) или фото договора (PNG, JPEG) размером до 10 МБ.</p></div>
+    </li>
+    <li class="how-step">
+      <span class="how-num" aria-hidden="true">2</span>
+      <div class="how-body"><h3>Сайт проверяет файл</h3>
+        <p>Проверяется не название, а содержимое: переименованный <code>.exe</code> или повреждённый Word не пройдут. Файл виден только владельцу дела.</p></div>
+    </li>
+    <li class="how-step">
+      <span class="how-num" aria-hidden="true">3</span>
+      <div class="how-body"><h3>Из файла достаётся текст</h3>
+        <p>PDF и фото Gemini читает как файл. Word он напрямую не читает, поэтому сайт сам достаёт текст вместе с таблицами и отправляет его как обычный текст. Что сайт прочитал сам, без ИИ, видно по кнопке «Результат сканирования» на странице документа.</p></div>
+    </li>
+    <li class="how-step">
+      <span class="how-num" aria-hidden="true">4</span>
+      <div class="how-body"><h3>ИИ готовит черновик</h3>
+        <p>Gemini находит тип документа, стороны, сумму и сроки и проверяет договор по десяти пунктам. К каждому риску нужна точная цитата из документа. Если цитаты в тексте нет, пункт отмечается как «не определено».</p></div>
+    </li>
+    <li class="how-step">
+      <span class="how-num" aria-hidden="true">5</span>
+      <div class="how-body"><h3>Вы проверяете и подтверждаете</h3>
+        <p>Сверьте черновик с оригиналом. Только после подтверждения сроки попадают в дело, а по документу можно задавать вопросы.</p></div>
+    </li>
+  </ol>
+</section>
+
+<div class="how-grid">
+  <section aria-labelledby="how-formats-title">
+    <div class="section-head"><h2 id="how-formats-title">Как читается каждый формат</h2></div>
+    <div class="block">
+      <table class="how-table">
+        <thead><tr><th scope="col">Формат</th><th scope="col">Как читается</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PDF</th><td>Gemini читает файл целиком.</td></tr>
+          <tr><th scope="row">Фото (PNG, JPEG)</th><td>Gemini распознаёт текст на картинке.</td></tr>
+          <tr><th scope="row">Word (.docx)</th><td>Сайт сам достаёт текст и таблицы, Gemini получает готовый текст.</td></tr>
+          <tr><th scope="row">Старый Word (.doc)</th><td>Не поддерживается. Сохраните файл как .docx.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="how-checks-title">
+    <div class="section-head"><h2 id="how-checks-title">Что проверяется в договоре</h2><span class="count">{{ checklist|length }}</span></div>
+    <p class="section-explainer">Если пункта в документе нет, он отмечается как «не определено».</p>
+    <div class="how-chips">{% for label in checklist %}<span class="tag">{{ label }}</span>{% endfor %}</div>
+  </section>
+</div>
+
+<section class="panel soft how-notes-panel" aria-labelledby="how-notes-title">
+  <h2 id="how-notes-title" class="how-title">Важно знать</h2>
+  <ul class="how-notes">
+    <li>Это предварительный анализ, а не юридическое заключение.</li>
+    <li>Каждая цитата сверяется с текстом документа, выдуманные цитаты отбрасываются.</li>
+    <li>Чужие дела и документы недоступны: каждый пользователь видит только своё.</li>
+  </ul>
+</section>
+{% endblock %}
