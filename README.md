@@ -65,3 +65,10 @@ static/css/       оформление интерфейса
 
 Технические ориентиры: [Django 6.0](https://docs.djangoproject.com/en/6.0/), [Gemini structured outputs](https://ai.google.dev/gemini-api/docs/structured-output), [обработка PDF](https://ai.google.dev/gemini-api/docs/document-processing).
 
+
+## Сканер документов
+
+- Принимает PDF, Word (.docx), PNG и JPEG до 10 МБ.
+- Word читается библиотекой `python-docx`, PDF библиотекой `pypdf`.
+- На странице документа кнопка «Результат сканирования» показывает формат, размер, число страниц, слов и знаков и сам текст.
+- Чужой документ не открывается (ответ 404), текст из файла выводится экранированным.
