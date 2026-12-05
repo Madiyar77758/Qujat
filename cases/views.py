@@ -362,7 +362,7 @@ def document_upload(request, case_pk):
         messages.success(request, "Документ загружен. Нажмите «Анализировать» для создания черновика.")
         return redirect("document_detail", pk=document.pk)
     return render(request, "cases/form.html", {"form": form, "heading": "Загрузить документ", "submit": "Загрузить",
-                                               "note": "Принимаются файлы PDF, Word (.docx), PNG и JPEG до 10 МБ."})
+                                               "note": "Загрузите PDF, Word или фото. Размер файла не больше 10 МБ."})
 
 
 @login_required
