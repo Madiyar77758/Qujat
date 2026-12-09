@@ -7,7 +7,7 @@
   <title>{% block title %}Құжат{% endblock %} · рабочее пространство юриста</title>
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23216452'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Segoe UI,Arial,sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3E%D2%9A%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=12">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=15">
 </head>
 <body class="{% block body_class %}{% endblock %}">
   {% if user.is_authenticated %}{% with current=request.resolver_match.url_name %}

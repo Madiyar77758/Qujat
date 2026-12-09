@@ -680,3 +680,53 @@ a.page-link:hover { background: #f0f2f4; border-color: #aeb6bf; }
   h1 { font-size: 24px; }
 }
 @media (max-width: 500px) { .auth-card { padding: 24px 20px; } }
+
+/* ===== Страница дела: чёткая структура ===== */
+.stat-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.stat-strip > div { padding: 12px 18px; border-right: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.stat-strip > div:last-child { border-right: 0; }
+.stat-strip dt { color: var(--muted); font-size: 13px; font-weight: 550; }
+.stat-strip dd { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.case-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.case-main { display: grid; gap: 28px; min-width: 0; }
+.case-aside { position: sticky; top: 24px; min-width: 0; }
+.case-section .section-head { margin-bottom: 4px; }
+.case-section .section-head h2 { font-size: 17px; }
+.case-section .section-explainer { margin: 0 0 12px; }
+.case-aside .panel { margin-top: 0; }
+.case-aside textarea { min-height: 120px; margin-bottom: 8px; }
+.case-aside .panel form + p { margin-top: 12px; }
+.stack.grouped { gap: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.stack.grouped > .list-card { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); box-shadow: none; padding: 14px 18px; align-items: center; }
+.stack.grouped > .list-card:last-child { border-bottom: 0; }
+.stack.grouped > a.list-card:hover { background: #f7f9f8; border-color: var(--line); }
+.stack.grouped .deadline-row { border-left: 3px solid #7fb69f; }
+.stack.grouped .deadline-row.level-soon { border-left-color: #e0a030; }
+.stack.grouped .deadline-row.level-urgent, .stack.grouped .deadline-row.level-overdue { border-left-color: var(--danger); }
+.deadline-row .quote { margin-top: 2px; }
+.deadline-side { flex-direction: row; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+.filter-bar input:not([type=hidden]) { flex: 1 1 220px; margin: 0; min-height: 36px; padding: 6px 12px; font-size: 13.5px; }
+.filter-bar .chips { gap: 6px; }
+.case-section > .panel.soft, .case-aside .answer-card, .case-aside .panel.soft { margin-top: 0; }
+.case-aside .answer-card { margin-top: 12px; padding: 16px; }
+.case-aside .answer-card h3 { font-size: 15px; margin: 2px 0 6px; }
+.workflow { margin-bottom: 24px; }
+.page-head { margin-bottom: 16px; }
+.page-head h1 { margin-bottom: 4px; }
+.page-head .lead { margin: 0; font-size: 14.5px; }
+.case-client-line { font-size: 13px; letter-spacing: .01em; }
+@media (max-width: 1000px) {
+  .case-layout { grid-template-columns: minmax(0, 1fr); }
+  .case-aside { position: static; }
+}
+@media (max-width: 500px) {
+  .stat-strip > div { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; }
+}
+.case-layout { grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); }
+.case-section .list-toolbar { margin-bottom: 10px; }
+.filter-bar { background: #fafbfc; border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; margin: 0 0 12px; gap: 10px; }
+.filter-title { flex: 0 0 100%; color: var(--muted); font-size: 12px; font-weight: 600; }
+.filter-bar input:not([type=hidden]) { flex: 1 1 100%; background: #fff; }
+.results-bar { margin: 0 0 10px; }
+@media (max-width: 1000px) { .case-layout { grid-template-columns: minmax(0, 1fr); } }

@@ -4,15 +4,16 @@
 <a class="back-link" href="{% url 'case_list' %}">← Все дела</a>
 <header class="page-head">
   <div><p class="case-client-line">{{ case.client.name }}</p><h1>{{ case.title }}</h1><p class="lead">{{ case.description|default:"Описание не добавлено" }}</p>
-    <ul class="facts"><li>Документов: <strong>{{ total_documents }}</strong></li><li>Подтверждено: <strong>{{ confirmed_documents }}</strong></li><li>Сроков: <strong>{{ deadlines|length }}</strong></li></ul></div>
+    </div>
   <div class="actions"><a href="{% url 'case_update' case.pk %}" role="button" class="secondary">Изменить дело</a><a href="{% url 'case_delete' case.pk %}" role="button" class="danger-secondary">Удалить</a><a href="{% url 'document_upload' case.pk %}" role="button">+ Загрузить документ</a></div></header>
+<dl class="stat-strip"><div><dt>Документов</dt><dd>{{ total_documents }}</dd></div><div><dt>Подтверждено</dt><dd>{{ confirmed_documents }}</dd></div><div><dt>Сроков</dt><dd>{{ deadlines|length }}</dd></div></dl>
 {% if not gemini_ready %}<div class="notice warn">Gemini ещё не подключён. Для анализа документов добавьте ключ в <code>Qujat/.env</code> и перезапустите сервер.</div>{% endif %}
 <ol class="workflow" aria-label="Порядок работы">
   <li{% if steps_done.0 %} class="done"{% endif %}><strong>1. Загрузите</strong><span>PDF, Word или фото документа</span></li>
   <li{% if steps_done.1 %} class="done"{% endif %}><strong>2. Проанализируйте</strong><span>ИИ создаст черновик</span></li>
   <li{% if steps_done.2 %} class="done"{% endif %}><strong>3. Подтвердите</strong><span>Проверьте найденный текст</span></li>
   <li{% if steps_done.3 %} class="done"{% endif %}><strong>4. Задавайте вопросы</strong><span>Ответы будут с цитатами</span></li></ol>
-<div class="two-col"><section><div class="section-head"><h2>Документы дела</h2><span class="count" id="doc-count">{{ documents|length }}</span></div>
+<div class="case-layout"><div class="case-main"><section class="case-section"><div class="section-head"><h2>Документы дела</h2><span class="count" id="doc-count">{{ documents|length }}</span></div>
   <p class="section-explainer">Откройте документ, чтобы запустить анализ или проверить результат.</p>
   <form method="get" class="list-toolbar" aria-label="Поиск, фильтр и сортировка документов">
     <div class="toolbar-field toolbar-search"><label for="doc-q">Поиск по документам</label>
@@ -21,9 +22,9 @@
     <div class="toolbar-field"><label for="doc-sort">Сортировка</label><select id="doc-sort" name="sort" data-autosubmit{% if sort != 'new' %} class="is-active"{% endif %}>{% for value, label in sort_choices %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
   </form>
   {% if is_filtered or sort != 'new' %}<div class="results-bar"><span>Найдено документов: <strong>{{ documents|length }}</strong> из {{ total_documents }}</span><a class="reset-link" href="{% url 'case_detail' case.pk %}"><span aria-hidden="true">×</span> Сбросить</a></div>{% endif %}
-  {% if documents %}<div class="filter-bar" data-doc-filter hidden>
-    <label for="doc-filter-input">Быстрый фильтр по названию и статусу</label>
-    <input type="search" id="doc-filter-input" placeholder="Начните вводить название (Esc — очистить)" autocomplete="off">
+  {% if documents %}<div class="filter-bar" data-doc-filter hidden><span class="filter-title">Быстрый фильтр</span>
+    <label for="doc-filter-input" class="sr-only">Быстрый фильтр по названию и статусу</label>
+    <input type="search" id="doc-filter-input" placeholder="Название документа (Esc — очистить)" autocomplete="off">
     <div class="chips" role="group" aria-label="Фильтр по статусу">
       <button type="button" class="chip" data-status="all" aria-pressed="true">Все</button>
       <button type="button" class="chip" data-status="uploaded" aria-pressed="false">Загружен</button>
@@ -31,20 +32,22 @@
       <button type="button" class="chip" data-status="confirmed" aria-pressed="false">Подтверждён</button>
       <button type="button" class="chip" data-status="error" aria-pressed="false">Ошибка анализа</button>
     </div></div>
-  <div class="stack" id="doc-list">{% for document in documents %}<a class="list-card" href="{% url 'document_detail' document.pk %}" data-title="{{ document.title|lower }}" data-status="{{ document.status }}">
+  <div class="stack grouped" id="doc-list">{% for document in documents %}<a class="list-card" href="{% url 'document_detail' document.pk %}" data-title="{{ document.title|lower }}" data-status="{{ document.status }}">
     <div><strong>{{ document.title }}</strong><small>{{ document.uploaded_at|date:"d.m.Y H:i" }}</small></div><span class="status status-{{ document.status }}">{{ document.get_status_display }}</span></a>{% endfor %}</div>
   <div class="panel soft" id="doc-empty" hidden><p class="muted">Нет документов, подходящих под фильтр.</p></div>
   {% else %}<div class="panel soft"><p class="muted">{% if is_filtered %}Документы не найдены. Измените условия поиска или нажмите «Сбросить».{% else %}Документов пока нет. Нажмите «Загрузить документ» сверху.{% endif %}</p></div>{% endif %}
-  <div class="section-head spaced"><h2>Найденные сроки</h2><span class="count">{{ deadlines|length }}</span></div>
+  </section>
+  <section class="case-section"><div class="section-head"><h2>Найденные сроки</h2><span class="count">{{ deadlines|length }}</span></div>
   <p class="section-explainer">Сроки добавляются сюда после проверки и подтверждения карточки документа.</p>
-  {% if deadlines %}<div class="stack">{% for deadline in deadlines %}<div class="list-card deadline-row level-{{ deadline.level }}"><div><strong>{{ deadline.title }}</strong><small><a href="{% url 'document_detail' deadline.document.pk %}">{{ deadline.document.title }}</a></small><small class="quote">«{{ deadline.quote }}»</small></div><div class="deadline-side"><time class="date-pill">{{ deadline.due_date|date:"d.m.Y" }}</time><span class="urgency level-{{ deadline.level }}">{{ deadline.label }}</span></div></div>{% endfor %}</div>
+  {% if deadlines %}<div class="stack grouped">{% for deadline in deadlines %}<div class="list-card deadline-row level-{{ deadline.level }}"><div><strong>{{ deadline.title }}</strong><small><a href="{% url 'document_detail' deadline.document.pk %}">{{ deadline.document.title }}</a></small><small class="quote">«{{ deadline.quote }}»</small></div><div class="deadline-side"><time class="date-pill">{{ deadline.due_date|date:"d.m.Y" }}</time><span class="urgency level-{{ deadline.level }}">{{ deadline.label }}</span></div></div>{% endfor %}</div>
   {% else %}<div class="panel soft"><p class="muted">Подтверждённых сроков пока нет. Сначала проанализируйте документ и подтвердите его карточку.</p></div>{% endif %}
-</section><section><div class="section-head"><h2>Вопрос по документам</h2></div>
+</section></div>
+<aside class="case-aside"><section class="case-section"><div class="section-head"><h2>Вопрос по документам</h2></div>
   <p class="section-explainer">ИИ отвечает только по подтверждённому тексту документов этого дела.</p>
   <div class="panel"><form method="post" action="{% url 'ask_question' case.pk %}" data-question-form data-busy-text="Получаем ответ…">{% csrf_token %}<label for="{{ question_form.text.id_for_label }}">{{ question_form.text.label }}</label>{{ question_form.text }}<button type="submit" {% if not has_confirmed_documents %}disabled{% endif %}>Получить ответ</button></form>
     {% if has_confirmed_documents %}<p class="small muted">В ответе будут дословные цитаты, которые можно сверить с оригиналом.</p>{% else %}<p class="small muted"><strong>Пока недоступно:</strong> сначала проанализируйте и подтвердите хотя бы один документ.</p>{% endif %}</div>
   {% for question in questions %}<article class="answer-card"><p class="eyebrow">{{ question.created_at|date:"d.m.Y H:i" }}</p><h3>{{ question.text }}</h3><p>{{ question.answer }}</p>
     {% if question.citations %}<div class="citations">{% for citation in question.citations %}<div class="citation"><a href="{% url 'document_detail' citation.document_id %}">Документ №{{ citation.document_id }}</a><p>«{{ citation.quote }}»</p></div>{% endfor %}</div>{% endif %}
   </article>{% empty %}<div class="panel soft"><p class="muted">Здесь появятся заданные вопросы и ответы ИИ.</p></div>{% endfor %}
-</section></div>
+</section></aside></div>
 {% endblock %}
