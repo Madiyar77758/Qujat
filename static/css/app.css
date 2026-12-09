@@ -320,7 +320,7 @@ button.busy::before { content: ""; width: 14px; height: 14px; border: 2px solid 
 .search-box svg { width: 18px; height: 18px; color: #7b8a83; }
 .search-box input:not([type=hidden]) { flex: 1; min-width: 0; margin: 0; min-height: 0; padding: 8px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .search-box button { min-height: 36px; padding: 0 16px; border-radius: 8px; }
-.list-toolbar select { margin: 0; min-height: 44px; padding: 9px 38px 9px 13px; border-radius: 10px; appearance: none; cursor: pointer;
+.list-toolbar select, #risk-filter { margin: 0; min-height: 44px; padding: 9px 38px 9px 13px; border-radius: 10px; appearance: none; cursor: pointer;
   background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6d65' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>") no-repeat right 12px center / 16px; }
 .list-toolbar select.is-active { border-color: var(--primary); background-color: #f2f8f5; font-weight: 600; }
 .results-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 0 2px 14px; color: var(--muted); font-size: 13.5px; }
