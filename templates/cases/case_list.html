@@ -38,7 +38,6 @@
         {% else %}<div class="progress-text"><span>Документов пока нет</span></div><div class="progress"><span style="width: 0"></span></div>{% endif %}</div>
       <div class="case-tags">{% if case.next_deadline %}<span class="urgency level-{{ case.next_deadline.level }}" title="{{ case.next_deadline.title }}">{{ case.next_deadline.due_date|date:"d.m" }} · {{ case.next_deadline.label }}</span>{% endif %}<span class="tag">{{ case.document_count }} док.</span></div></a>{% endfor %}</div>
 
-    //Paginator
     {% if page_obj.has_other_pages %}<nav class="pagination" aria-label="Страницы списка дел">
       {% if page_obj.has_previous %}<a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">‹ Назад</a>{% else %}<span class="page-link disabled">‹ Назад</span>{% endif %}
       {% for number in page_numbers %}{% if number == page_obj.number %}<span class="page-link current" aria-current="page">{{ number }}</span>{% elif number == ellipsis %}<span class="page-gap">…</span>{% else %}<a class="page-link" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ number }}">{{ number }}</a>{% endif %}{% endfor %}

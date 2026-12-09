@@ -7,7 +7,7 @@
   <title>{% block title %}Құжат{% endblock %} · рабочее пространство юриста</title>
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23216452'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Segoe UI,Arial,sans-serif' font-weight='700' text-anchor='middle' fill='%23fff'%3E%D2%9A%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=10">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=11">
 </head>
 <body class="{% block body_class %}{% endblock %}">
   {% if user.is_authenticated %}{% with current=request.resolver_match.url_name %}
@@ -22,7 +22,7 @@
       </nav>
       {% if nav_recent_cases %}<div class="side-recent"><p class="side-title">Последние дела</p>{% for recent in nav_recent_cases %}<a href="{% url 'case_detail' recent.pk %}" title="{{ recent.title }}">{{ recent.title }}</a>{% endfor %}</div>{% endif %}
       <div class="side-user"><span class="user-avatar" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span><span class="user-name" title="{{ user.username }}">{{ user.username }}</span>
-        <form method="post" action="{% url 'logout' %}" class="inline-form">{% csrf_token %}<button type="submit" class="nav-logout">Выйти</button></form></div>
+        <form method="post" action="{% url 'logout' %}" class="inline-form">{% csrf_token %}<button type="submit" class="nav-logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/></svg>Выйти</button></form></div>
     </aside>
     <div class="app-main">
   {% endwith %}{% else %}
